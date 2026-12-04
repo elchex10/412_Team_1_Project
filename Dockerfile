@@ -23,5 +23,10 @@ ENV PORT=8080
 
 EXPOSE 8080
 
+USER node
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD node -e "require('node:http').get('http://127.0.0.1:8080/', response => { response.resume(); process.exit(response.statusCode === 200 ? 0 : 1); }).on('error', () => process.exit(1))"
+
 # Start the application directly without npm.
 CMD ["node", "server.js"]
