@@ -3,16 +3,27 @@
 // Giovanni Matos - Week 14 Security Remediation
 // Regression tests for security findings F-01 through F-06
 
+// HCDD 412 - Team 1
+// Timothy Phan - Week 14 Security Remediation
+// Regression tests for security findings F-07 and F-08
+
 // Import the Node.js modules needed for testing
 const assert = require("node:assert/strict");
 const { before, after, test } = require("node:test");
 const { spawn } = require("node:child_process");
 const path = require("node:path");
+// File system access for tests
+const fs = require("node:fs");
 
 // Use a separate port so the tests do not interfere
 // with our Docker application running on port 8080.
 const PORT = 18081;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
+// Read the Dockerfile for tests
+const DOCKERFILE = fs.readFileSync(
+  path.join(__dirname, "../Dockerfile"),
+  "utf8"
+);
 
 let server;
 
@@ -167,4 +178,29 @@ test("Unnecessary browser permissions are disabled", async () => {
   assert.match(policy, /geolocation=\(\)/);
 });
 
+// =================================================
+// F-07 - Container Non-Root User
+// =================================================
 
+// Verify that the Dockerfile uses the non-root node user.
+test("Container runs as a non-root node user", () => {
+  assert.match(DOCKERFILE, /^USER\s+node\s*$/m);
+});
+
+// =================================================
+// F-08 - Docker Health Check
+// =================================================
+
+// Verify that Docker has a health check configured
+// and that the application responds successfully.
+test("Docker health check is configured", async () => {
+  assert.match(DOCKERFILE, /^HEALTHCHECK\b/m);
+
+  assert.ok(
+    DOCKERFILE.includes("http://127.0.0.1:8080/")
+  );
+
+  const response = await fetch(BASE_URL);
+
+  assert.equal(response.status, 200);
+});
