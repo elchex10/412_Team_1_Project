@@ -27,11 +27,34 @@ function sendResponse(res, status, contentType, body) {
   res.writeHead(status, {
     "Content-Type": contentType,
     "Cache-Control": "no-store",
-    "X-Content-Type-Options": "nosniff"
+    "X-Content-Type-Options": "nosniff",
+
+    // Giovanni Matos - Week 14 Security Remediation
+
+    // F-01 - Content Security Policy
+    "Content-Security-Policy":
+      "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+
+    // F-02 - Anti-clickjacking Protection
+    "X-Frame-Options": "DENY",
+
+    // F-03 - Cross-Origin Embedder Policy
+    "Cross-Origin-Embedder-Policy": "require-corp",
+
+    // F-04 - Cross-Origin Opener Policy
+    "Cross-Origin-Opener-Policy": "same-origin",
+
+    // F-05 - Cross-Origin Resource Policy
+    "Cross-Origin-Resource-Policy": "same-origin",
+
+    // F-06 - Permissions Policy
+    "Permissions-Policy":
+      "camera=(), microphone=(), geolocation=()"
   });
 
   res.end(body);
 }
+
 
 function sendJSON(res, status, data) {
   sendResponse(
