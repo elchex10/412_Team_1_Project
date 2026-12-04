@@ -1,16 +1,27 @@
+
 FROM node:22-alpine
 
 WORKDIR /app
 
-COPY package*.json ./
+# Update Alpine packages to address known OS vulnerabilities.
+RUN apk upgrade --no-cache
 
-RUN npm ci --omit=dev
+# Our application uses built-in Node.js modules.
+# Remove npm tooling that is not needed at runtime.
+RUN rm -rf /usr/local/lib/node_modules/npm \
+    /usr/local/lib/node_modules/corepack \
+    /usr/local/bin/npm \
+    /usr/local/bin/npx \
+    /usr/local/bin/corepack
 
-COPY . .
+# Only copy the files needed to run the calculator.
+COPY app.js server.js ./
+COPY public ./public
 
 ENV NODE_ENV=production
 ENV PORT=8080
 
 EXPOSE 8080
 
-CMD ["npm", "start"]
+# Start the application directly without npm.
+CMD ["node", "server.js"]
