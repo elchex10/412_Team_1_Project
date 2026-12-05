@@ -30,17 +30,17 @@ To resolve these findings, I updated the Alpine operating system packages, remov
 - Fix: [PR #58](https://github.com/elchex10/412_Team_1_Project/pull/58)
 - Commit: `42d8b5f`
 - Evidence: `trivy-image.json` and `trivy-image-after.json`
-- Regression check: Rebuilt the Docker image, repeated the Trivy scan, verified HTTP 200 OK, confirmed npm removal, and reran all 13 automated tests.
+- Regression check: Rebuilt the Docker image, repeated the Trivy scan, verified HTTP 200 OK, confirmed npm removal, and reran the automated tests (13 at the time of this PR).
 - Residual risk: Low. Future vulnerabilities may be discovered in the base image or runtime packages.
 
 ## Verification Summary
 
-- All six assigned HTTP security findings were resolved.
-- OWASP ZAP reported 65 passing rules, zero failures, and three remaining warnings.
+- All eight assigned peer security findings (`F-01` through `F-08`) were resolved.
+- OWASP ZAP reported 65 passing rules, zero failures, and three remaining accepted warnings.
 - Container vulnerability findings were reduced from 73 to zero.
-- All 13 automated tests passed with zero failures.
+- All 13 automated tests passed after PR #57 and PR #58, and all 15 automated tests passed after PR #59.
 - The application remained operational after remediation.
-- PR #57 and PR #58 are pending review and merge.
+- PR #57 (`ee5538a`), PR #58 (`8bfd093`), and PR #59 (`000c77f`) have been reviewed and merged into `main`.
 
 ## Supporting Evidence
 
@@ -83,10 +83,14 @@ All supporting evidence has been saved in the security-evidence folder.
 - Owner: Timothy Phan (`tzp5401`)
 - Fix: [PR #59](https://github.com/elchex10/412_Team_1_Project/pull/59)
 - Merge commit: `000c77f` (merged into `main` on December 4, 2026)
-- F-07 change: Added `USER node` to the Dockerfile so the application runs as the non-root Node user.
+- F-07 change: Added `USER node` to the Dockerfile so the application runs as the non-root Node user rather than root.
 - F-08 change: Added a Docker `HEALTHCHECK` that uses Node's built-in HTTP module to request `http://127.0.0.1:8080/` and returns success only when the response status is HTTP 200.
 - Regression checks: Added the F-07 test, `Container runs as a non-root node user`, and the F-08 test, `Docker health check is configured`, to `test/security.test.js`.
 - Test result: The updated regression run reported 15 tests passed and zero failures (13 existing tests plus two F-07/F-08 tests).
 - Runtime verification: The container user was checked with `docker compose exec heart-rate-calculator whoami` and `id`; the health state and configuration were checked with `docker inspect`.
 - Functional impact: The existing heart-rate calculations, current heart-rate classification, and feedback functionality were not changed.
 - Residual risk: Low. The non-root account reduces privileges but does not eliminate application or container vulnerabilities. The health check reports whether the configured endpoint responds successfully; it does not repair an unhealthy application.
+
+## Related Decision Record
+
+[ADR-0009](../adr/ADR-0009.md) records the most significant security decision: running the application as a non-root container with a Docker health check.
