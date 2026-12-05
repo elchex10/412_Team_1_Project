@@ -21,3 +21,14 @@ npm start
 The application listens on port `8080` locally, or on the port supplied by Azure through the `PORT` environment variable. Use `/health` to verify that the app is running.
 
 If an App Service was manually stopped, start it in Azure Portal before testing the deployment. A stopped App Service returns HTTP 403 even when the deployment package uploaded successfully.
+
+## Human Oversight and Disclosure
+
+The Heart Rate Calculator assistant is automated tool used for estimating maximum heart rate and heart rate zones. It may be wrong. If you need to reach a person for any questions, concerns, or if you need any assistance with the application please contact are development team: 
+
+- **Eric**  els5879@psu.edu
+- **Erika** enl5197@psu.edu
+- **Timothy** tzp5401@psu.edu
+- **Giovanni** gbm5391@psu.edu
+
+**Human Oversight Rule:** Automated calculations should not be used to make medical descisions, diagnose health conditions, or be used for medical treatment. Contact a professional if you need to seek help.
